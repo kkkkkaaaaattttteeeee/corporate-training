@@ -3,8 +3,11 @@ from uuid import UUID
 from sqlalchemy.orm import Session
 
 from app.models import RequestHistory, TrainingRequest
-from app.states import ActionError
+from app.states import ActionError, STATES
 
+from datetime import UTC, date, datetime, time
+
+from sqlalchemy import func, select
 
 def add_history(
     db: Session,
@@ -85,3 +88,75 @@ def perform_action(
         )
 
     return request
+
+def get_request(db: Session, request_id: UUID) -> TrainingRequest:
+    request = db.get(TrainingRequest, request_id)
+
+    if request is None:
+        raise ActionError(404, "not_found", "Заявка не найдена")
+
+    return request
+
+def list_requests(
+    db: Session,
+    status: list[str] | None = None,
+    created_from: date | None = None,
+    created_to: date | None = None,
+    employee_name: str | None = None,
+    limit: int = 20,
+    offset: int = 0,
+):
+    filters = []
+
+    if status:
+        if not set(status).issubset(STATES):
+            raise ActionError(422, "validation_error", "Некорректный статус")
+
+        filters.append(TrainingRequest.status.in_(status))
+
+    if created_from and created_to and created_from > created_to:
+        raise ActionError(422, "validation_error", "Некорректный период")
+
+    if created_from:
+        filters.append(
+            TrainingRequest.created_at >= datetime.combine(
+                created_from, time.min, UTC
+            )
+        )
+
+    if created_to:
+        filters.append(
+            TrainingRequest.created_at <= datetime.combine(
+                created_to, time.max, UTC
+            )
+        )
+
+    if employee_name:
+        filters.append(
+            TrainingRequest.employee_name.icontains(
+                employee_name.strip(), autoescape=True
+            )
+        )
+
+    total = db.scalar(
+        select(func.count()).select_from(TrainingRequest).where(*filters)
+    )
+
+    items = db.scalars(
+        select(TrainingRequest)
+        .where(*filters)
+        .order_by(TrainingRequest.created_at.desc(), TrainingRequest.id.desc())
+        .limit(limit)
+        .offset(offset)
+    ).all()
+
+    return {"items": items, "total": total}
+
+def get_history(db: Session, request_id: UUID):
+    get_request(db, request_id)
+
+    return db.scalars(
+        select(RequestHistory)
+        .where(RequestHistory.request_id == request_id)
+        .order_by(RequestHistory.occurred_at)
+    ).all()
