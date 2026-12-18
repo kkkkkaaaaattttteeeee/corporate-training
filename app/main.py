@@ -1,7 +1,7 @@
-from uuid import UUID
-from typing import Annotated
-
 from datetime import date
+from typing import Annotated
+from uuid import UUID
+
 from fastapi import Depends, FastAPI, Header, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -12,17 +12,22 @@ from starlette.exceptions import HTTPException
 
 from app.database import get_db
 from app.schemas import (
+    ActionRequest,
     ErrorResponse,
     HealthResponse,
     HistoryResponse,
-    ActionRequest,
-    TrainingRequestList,
     TrainingRequestCreate,
+    TrainingRequestList,
     TrainingRequestResponse,
 )
-from app.services import create_request, get_request, get_history, list_requests, perform_action
+from app.services import (
+    create_request,
+    get_history,
+    get_request,
+    list_requests,
+    perform_action,
+)
 from app.states import ActionError
-
 
 app = FastAPI(
     title="Корпоративное обучение",
@@ -123,7 +128,7 @@ def get_training_request(id: UUID, db: DB):
 )
 def get_training_requests(
     db: DB,
-    status: list[str] | None = Query(None),
+    status: Annotated[list[str] | None, Query()] = None,
     created_from: date | None = None,
     created_to: date | None = None,
     employee_name: str | None = Query(None, min_length=1, max_length=150),
