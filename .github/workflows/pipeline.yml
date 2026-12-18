@@ -85,7 +85,7 @@ jobs:
         run: |
           API=http://localhost:8000/api/v1/training-requests
 
-          HEALTH=$(curl -fsS --retry 15 --retry-delay 2 --retry-connrefused \
+          HEALTH=$(curl -fsS --retry 15 --retry-delay 2 --retry-all-errors \
             --max-time 5 -o /dev/null -w "%{http_code}" http://localhost:8000/health)
 
           test "$HEALTH" = "200"
@@ -108,5 +108,9 @@ jobs:
             -d '{"comment":"Проверка отправки заявки"}' \
             | jq -e '.status == "on_review"'
 
+      - if: failure()
+        run: docker compose logs
+
       - if: always()
         run: docker compose down -v
+        
