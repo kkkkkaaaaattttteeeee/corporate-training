@@ -5,7 +5,6 @@ from sqlalchemy.orm import Session
 from app.database import engine, get_db
 from app.main import app
 
-
 API = "/api/v1/training-requests"
 
 

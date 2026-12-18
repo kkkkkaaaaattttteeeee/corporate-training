@@ -1,3 +1,6 @@
+from typing import ClassVar
+
+
 class ActionError(Exception):
     def __init__(self, status_code: int, code: str, detail: str):
         super().__init__(detail)
@@ -19,7 +22,7 @@ def set_dates(request, data: dict) -> None:
     request.dates_confirmed = None
 
 class State:
-    actions: dict[str, str] = {}
+    actions: ClassVar[dict[str, str]] = {}
 
     def available_actions(self, role: str) -> list[str]:
         return [
@@ -44,7 +47,7 @@ class State:
         getattr(self, action)(request, data)
 
 class Draft(State):
-    actions = {"submit": "manager"}
+    actions: ClassVar[dict[str, str]] = {"submit": "manager"}
 
     def submit(self, request, data: dict) -> None:
         fields = (
@@ -72,7 +75,7 @@ class Draft(State):
         request.status = "on_review"
 
 class OnReview(State):
-    actions = {
+    actions: ClassVar[dict[str, str]] = {
         "return_for_revision": "hr",
         "propose_dates": "hr",
     }
@@ -85,7 +88,7 @@ class OnReview(State):
         request.status = "on_approval"
 
 class OnApproval(State):
-    actions = {
+    actions: ClassVar[dict[str, str]] = {
         "set_budget": "hr",
         "confirm_dates": "employee",
         "decline_dates": "employee",
@@ -138,7 +141,7 @@ class OnApproval(State):
         set_dates(request, data)
 
 class Checked(State):
-    actions = {
+    actions: ClassVar[dict[str, str]] = {
         "send_request": "system",
         "reject": "system",
     }
@@ -160,7 +163,7 @@ class Checked(State):
         request.status = "rejected"
 
 class AwaitingResponse(State):
-    actions = {
+    actions: ClassVar[dict[str, str]] = {
         "confirm_enrollment": "training_center",
         "reject": "training_center",
         "expire": "system",
@@ -177,7 +180,7 @@ class AwaitingResponse(State):
 
 
 class ResponseOverdue(State):
-    actions = {
+    actions: ClassVar[dict[str, str]] = {
         "retry": "hr",
         "cancel": "hr",
     }

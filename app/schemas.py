@@ -5,7 +5,6 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
-
 Money = Annotated[Decimal, Field(ge=0, max_digits=12, decimal_places=2)]
 
 

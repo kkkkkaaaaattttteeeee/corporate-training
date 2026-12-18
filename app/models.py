@@ -15,9 +15,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
-
 from app.states import STATES, State
-
 
 request_number_seq = Sequence("request_number_seq", metadata=Base.metadata)
 

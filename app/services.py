@@ -1,13 +1,12 @@
+from datetime import UTC, date, datetime, time
 from uuid import UUID
 
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.models import RequestHistory, TrainingRequest
-from app.states import ActionError, STATES
+from app.states import STATES, ActionError
 
-from datetime import UTC, date, datetime, time
-
-from sqlalchemy import func, select
 
 def add_history(
     db: Session,
