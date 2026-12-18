@@ -16,6 +16,8 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
 
+from app.states import STATES, State
+
 
 request_number_seq = Sequence("request_number_seq", metadata=Base.metadata)
 
@@ -65,6 +67,16 @@ class TrainingRequest(Base):
     start_date: Mapped[date | None]
     end_date: Mapped[date | None]
     dates_confirmed: Mapped[bool | None]
+
+    @property
+    def state(self) -> State:
+        return STATES[self.status]()
+
+    def available_actions(self, role: str) -> list[str]:
+        return self.state.available_actions(role)
+
+    def perform_action(self, action: str, role: str, data: dict) -> None:
+        self.state.execute(self, action, role, data)
 
 class RequestHistory(Base):
     __tablename__ = "request_history"
