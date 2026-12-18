@@ -1,5 +1,7 @@
 # corporate-training
 
+[![CI/CD](https://github.com/kkkkkaaaaattttteeeee/corporate-training/actions/workflows/pipeline.yml/badge.svg)](https://github.com/kkkkkaaaaattttteeeee/corporate-training/actions/workflows/pipeline.yml)
+
 РГЗ по дисциплине «Разработка программных приложений».
 
 **Вариант 10. Корпоративное обучение.**
