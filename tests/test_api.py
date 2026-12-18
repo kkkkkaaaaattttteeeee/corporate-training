@@ -148,7 +148,7 @@ def test_response_overdue(client, approval):
 def test_filter_by_status(client, draft):
     response = client.get(API, params={"status": "draft"})
 
-    assert response.status_code == 400, response.text
+    assert response.status_code == 200, response.text
 
     items = response.json()["items"]
     assert draft["id"] in {item["id"] for item in items}
